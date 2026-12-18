@@ -713,7 +713,11 @@ function rv(){if(!IO)return;[].forEach.call(document.querySelectorAll(".hd,.type
 var curPlat="iphone",noAnd={};
 function platOf(b){return b&&b!=="apple"?"android":"iphone";}
 function dnum(i){return (i<9?"0":"")+(i+1);}
-function dsrc(n){return CFG.IMG_BASE+"design-"+n+((curPlat==="android"&&!noAnd[n])?"-android":"")+".webp";}
+function dsrc(n){return ib("design-"+n+((curPlat==="android"&&!noAnd[n])?"-android":""));}
+/* STUDIO:CASEO_LOCAL — photos added or replaced in Studio; these load from this site's images folder */
+var LOCAL = [];
+/* /STUDIO:CASEO_LOCAL */
+function ib(n){return (LOCAL.indexOf(n)>-1||!CFG.IMG_BASE?"images/":CFG.IMG_BASE)+n+".webp";}
 function fb(el){var s=el.getAttribute("src")||"";if(CFG.IMG_BASE&&s.indexOf(CFG.IMG_BASE)===0){el.src="images/"+s.slice(CFG.IMG_BASE.length);return true;}if(/-angle\.webp$/.test(s)){el.src=s.replace("-angle.webp",".webp");return true;}return false;}
 function imgFail(el){if(fb(el))return;var n=el.getAttribute("data-d");if(/-android\.webp$/.test(el.getAttribute("src"))){noAnd[n]=1;el.src=dsrc(n);}else el.remove();}
 function setPlat(p){curPlat=p;document.documentElement.setAttribute("data-plat",p);[].forEach.call(document.querySelectorAll("img[data-d]"),function(im){var n=im.getAttribute("data-d"),u=dsrc(n);if(im.getAttribute("src")!==u)im.src=u;});[].forEach.call(document.querySelectorAll("img.r[data-ri]"),function(im){var u=rimg(+im.getAttribute("data-ri"),im.getAttribute("data-rv"));if(im.getAttribute("src")!==u)im.src=u;});}
@@ -724,9 +728,9 @@ wish=(Array.isArray(wish)?wish:[]).filter(function(i){return Number.isInteger(i)
 function isW(i){return wish.indexOf(i)>-1;}
 var RENDERS={};for(var ri=0;ri<DT.length;ri++)RENDERS[ri]=1;   /* design index (design number minus 1) that has render-NN.webp and render-NN-angle.webp (iPhone renders) */
 var BAG='<svg viewBox="0 0 24 24"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4zM3 6h18M16 10a4 4 0 0 1-8 0"/></svg>';
-function cph(c){return '<div class="cph">'+(c.img||[]).map(function(n){return '<img alt="'+esc(c.n)+' example" loading="lazy" src="'+CFG.IMG_BASE+n+'.webp" onerror="fb(this)||this.remove()">';}).join("")+'</div>';}
+function cph(c){return '<div class="cph">'+(c.img||[]).map(function(n){return '<img alt="'+esc(c.n)+' example" loading="lazy" src="'+ib(n)+'" onerror="fb(this)||this.remove()">';}).join("")+'</div>';}
 function card(i){return '<div class="cw"><button class="heart'+(isW(i)?' on':'')+'" data-w="'+i+'" aria-label="Save to wishlist" aria-pressed="'+isW(i)+'">'+HS+'</button><button class="qa" data-qa="'+i+'" aria-label="Quick add to cart">'+BAG+'</button>'+cardBtn(i)+'</div>';}
-function rimg(i,v){return CFG.IMG_BASE+"render-"+dnum(i)+(curPlat==="android"?"-android":"")+(v==="angle"?"-angle":"")+".webp";}
+function rimg(i,v){return ib("render-"+dnum(i)+(curPlat==="android"?"-android":"")+(v==="angle"?"-angle":""));}
 function cardPic(i){if(!RENDERS[i])return '<div class="case">'+pic(i)+'</div>';
  return '<div class="rcase"><img class="r" data-ri="'+i+'" data-rv="front" alt="" src="'+rimg(i)+'" onerror="if(fb(this))return;this.closest(\'.rcase\').remove();var f=this.closest(\'.card\');if(f)f.querySelector(\'.rfall\').style.display=\'block\';"></div><div class="case rfall">'+pic(i)+'</div>';}
 function modalPic(i,c){if(!RENDERS[i])return '<div><div class="case '+c.c+'">'+pic(i)+'</div></div>';
@@ -837,7 +841,7 @@ function drawRV(){[].forEach.call(document.querySelectorAll(".rvbox"),function(b
 (function(){var parts=["Free delivery across Egypt|توصيل مجاني لكل مصر","112 designs|١١٢ تصميم","Telda · InstaPay · Vodafone Cash|تيلدا · إنستاباي · فودافون كاش","We confirm every order on WhatsApp|بنأكد كل طلب على واتساب"];
  var one=parts.map(function(p){var x=p.split("|");return '<span>'+x[0]+'</span><span class="ar">'+x[1]+'</span>';}).join("");$("mqIn").innerHTML=one+one+one+one;})();
 $("homeBrands").innerHTML=BRANDS.map(function(x){return '<button type="button" class="bt" data-hb="'+x.id+'"><b>'+esc(x.n)+'</b><i class="ar">'+x.ar+'</i></button>';}).join("");
-function drawCats(){$("catTiles").innerHTML=CATS.map(function(c,j){return '<button class="ct2 t'+(j%4)+'" data-cat="'+c.id+'"><img alt="" loading="lazy" decoding="async" src="'+CFG.IMG_BASE+'cat-'+c.id+'.webp" onerror="fb(this)||this.remove();" onload="this.parentNode.classList.add(\'hasimg\')"><span class="ar">'+c.ar+'</span><b>'+c.n+'</b></button>';}).join("");}
+function drawCats(){$("catTiles").innerHTML=CATS.map(function(c,j){return '<button class="ct2 t'+(j%4)+'" data-cat="'+c.id+'"><img alt="" loading="lazy" decoding="async" src="'+ib('cat-'+c.id)+'" onerror="fb(this)||this.remove();" onload="this.parentNode.classList.add(\'hasimg\')"><span class="ar">'+c.ar+'</span><b>'+c.n+'</b></button>';}).join("");}
 drawCats();
 function drawShopFor(){var b=brand(LS.b);$("shopFor").innerHTML=b?'<span class="chip on">Shopping for <b>'+esc(b.n)+'</b> <span class="ar">بتتسوق لموبايل '+b.ar+'</span> <button type="button" data-clearb style="background:none;border:0;font-weight:700;text-decoration:underline">change</button></span>':"";}
 document.addEventListener("click",function(e){
